@@ -5,6 +5,8 @@ require('dotenv').config();
 
 const { connectDatabase } = require('./models');
 const authRoutes = require('./routes/authRoutes');
+const lapanganRoutes = require('./routes/lapanganRoutes');
+const slotRoutes = require('./routes/slotRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const { sendSuccess, sendError } = require('./utils/response');
 
@@ -26,6 +28,8 @@ app.get('/api/health', (req, res) => {
 
 // Routes API
 app.use('/api/auth', authRoutes);
+app.use('/api/lapangan', lapanganRoutes);
+app.use('/api/slots', slotRoutes);
 
 // Handler 404 untuk rute tidak dikenal
 app.use((req, res) => {
