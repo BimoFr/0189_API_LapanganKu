@@ -7,6 +7,9 @@ const { connectDatabase } = require('./models');
 const authRoutes = require('./routes/authRoutes');
 const lapanganRoutes = require('./routes/lapanganRoutes');
 const slotRoutes = require('./routes/slotRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const pembayaranRoutes = require('./routes/pembayaranRoutes');
+const ulasanRoutes = require('./routes/ulasanRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const { sendSuccess, sendError } = require('./utils/response');
 
@@ -26,10 +29,13 @@ app.get('/api/health', (req, res) => {
   return sendSuccess(res, 200, 'Server LapanganKu API berjalan normal');
 });
 
-// Routes API
+// Routes API sesuai kontrak Bagian 4.4 SRS
 app.use('/api/auth', authRoutes);
 app.use('/api/lapangan', lapanganRoutes);
 app.use('/api/slots', slotRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/pembayaran', pembayaranRoutes);
+app.use('/api/ulasan', ulasanRoutes);
 
 // Handler 404 untuk rute tidak dikenal
 app.use((req, res) => {
