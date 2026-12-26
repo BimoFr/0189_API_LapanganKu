@@ -19,7 +19,21 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 
 ---
 
-## 2. Cara Menjalankan Proyek
+## 2. Struktur Folder Proyek
+
+* `config/` — Konfigurasi koneksi pool Sequelize MySQL 8.0 timezone WIB (`db.js`)
+* `models/` — 7 model tabel Sequelize sesuai ERD SRS (`User`, `RefreshToken`, `Lapangan`, `SlotJadwal`, `Booking`, `Pembayaran`, `Ulasan`) dan definisi relasi (`index.js`)
+* `middlewares/` — Verifikasi JWT (`authMiddleware`), pembatasan peran (`roleMiddleware`), unggah gambar `multer` (`uploadMiddleware`), dan penanganan error global (`errorHandler`)
+* `controllers/` — Logika bisnis CRUDS dan transaksi atomik untuk 6 modul (`auth`, `lapangan`, `slot`, `booking`, `pembayaran`, `ulasan`)
+* `routes/` — Definisi routing REST API untuk seluruh 6 modul
+* `utils/` — Helper respons JSON (`response`), utilitas JWT (`jwt`), validasi waktu & paginasi (`dateTime`), serta penghapusan berkas lokal (`fileHelper`)
+* `seeders/` — Script inisialisasi akun Admin, Pelanggan uji, lapangan, dan slot awal (`seed.js`)
+* `.env.example` — Template konfigurasi environment server, MySQL, dan secret JWT
+* `server.js` — Entry point server Express dan pendaftaran seluruh rute API
+
+---
+
+## 3. Cara Menjalankan Proyek
 
 ### Prasyarat
 * Node.js 20 LTS
@@ -66,7 +80,7 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 
 ---
 
-## 3. Ringkasan Endpoint API & Status Fitur SRS
+## 4. Ringkasan Endpoint API & Status Fitur SRS
 
 | Modul | Endpoint Utama | Cakupan SRS | Status Backend |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +93,7 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 
 ---
 
-## 4. Progress Mingguan (Weekly Progress)
+## 5. Progress Mingguan (Weekly Progress)
 
 Berikut adalah linimasa pengembangan proyek **LapanganKu API** yang direkonstruksi secara riil berdasarkan riwayat git commit:
 
@@ -90,7 +104,12 @@ Berikut adalah linimasa pengembangan proyek **LapanganKu API** yang direkonstruk
 * **Fondasi Server, Autentikasi JWT & Otorisasi Berbasis Peran** (`c7f0a30`, `3499abb`, `78c065d`, `540481c`, `2996d9b`, `ef8f06b`, `9e6ad68`, `cab80eb`): Pembuatan helper respons JSON terstandar (`sendSuccess`/`sendError`), utilitas JWT (access token 15 menit & refresh token 7 hari ber-hash SHA-256), `authMiddleware`, `roleMiddleware` (`admin`/`pelanggan`), global `errorHandler`, endpoint `/api/auth/*` (register, login, refresh, logout), dan entry point `server.js`.
 * **Utilitas Upload, Manajemen Lapangan & Slot Jadwal (CRUDS)** (`cb469e4`, `55e93b3`, `98e6460`, `747fa98`, `402b032`, `e04d4f7`, `10923fc`, `c924bbf`): Pembuatan helper hapus file & validasi tanggal/jam WIB, middleware unggah `multer` (JPG/PNG maks. 2 MB), CRUDS Lapangan (pencarian, filter jenis, statistik rating, proteksi hapus jika ada booking aktif `409`), serta CRUDS Slot Jadwal (tolak tanggal lampau, anti-overlap `409`, dan proteksi slot berstatus `dipesan`).
 * **Manajemen Booking, Pembayaran & Ulasan/Rating (CRUDS)** (`536650d`, `c2e0838`, `bc74be9`, `e5a2031`, `7962391`, `ea05e33`, `8c07993`, `8cd4fad`): Implementasi CRUDS Booking dengan transaksi atomik `SELECT ... FOR UPDATE` (anti-*double booking*), pemulihan slot otomatis saat dibatalkan, CRUDS Pembayaran (`transfer` dengan bukti & `tunai` tanpa bukti, verifikasi/tolak Admin wajib alasan, hapus `menunggu` atomik, unggah ulang bukti ditolak), serta CRUDS Ulasan & moderasi Admin dengan hitung ulang otomatis `AVG(rating)`.
+* **Dokumentasi Proyek (`README.md`)** (`5ea433a`): Penambahan dokumentasi arsitektur backend, petunjuk instalasi, ringkasan endpoint SRS, dan pencatatan progres Minggu 1.
 * **Hasil Pengujian & Verifikasi:** Seluruh 7 tabel tersinkronisasi melalui `npm run seed` dan seluruh 6 modul endpoint telah diuji di Postman, termasuk validasi input (`400`), proteksi autentikasi (`401`) & peran (`403`), penolakan *double booking* (`409 Conflict` `"Slot sudah dipesan"`), penolakan hapus lapangan dengan booking aktif (`409`), serta sinkronisasi status pembayaran–booking–ulasan.
 * **Kendala & Solusi:**
   * *Error `ts(1149)` perbedaan huruf besar/kecil `user.js` vs `User.js` di indeks Git Windows:* Diselesaikan dengan perbaikan penamaan file ke `models/User.js` dan *restart* TS Server VS Code.
   * *Duplikasi deklarasi import `authRoutes` saat pembaruan `server.js`:* Dibersihkan dan seluruh 6 kelompok rute SRS didaftarkan terpusat di `server.js`.
+
+🗓️ **Minggu 2 (27 Desember 2026)**
+
+* **Template Konfigurasi Environment & Penyempurnaan Dokumentasi** (`5216119`): Penambahan file `.env.example` untuk memudahkan setup lokal variabel server, database MySQL, dan JWT secret tanpa mengekspos file `.env` asli, serta perapian struktur folder dan instruksi instalasi pada `README.md`.
