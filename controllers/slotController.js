@@ -26,6 +26,8 @@ function validateSlotPayload(body) {
 
   const errors = {};
   const todayWib = getTodayWibString();
+  const maxDateWib = getMaxSlotDateWibString();
+  const currentTimeWib = getCurrentWibTimeString();
 
   if (!tanggal) {
     errors.tanggal = 'Tanggal jadwal wajib diisi (format YYYY-MM-DD)';
@@ -33,10 +35,14 @@ function validateSlotPayload(body) {
     errors.tanggal = 'Format tanggal tidak valid (gunakan YYYY-MM-DD)';
   } else if (tanggal < todayWib) {
     errors.tanggal = 'Tanggal jadwal tidak boleh berada di masa lalu';
+  } else if (tanggal > maxDateWib) {
+    errors.tanggal = `Tanggal jadwal maksimal ${MAX_SLOT_DAYS_AHEAD} hari ke depan (hingga ${maxDateWib})`;
   }
 
   if (!jam_mulai) {
     errors.jam_mulai = 'Jam mulai tidak valid (gunakan format HH:mm atau HH:mm:ss)';
+  } else if (tanggal === todayWib && jam_mulai <= currentTimeWib) {
+    errors.jam_mulai = 'Jam mulai untuk hari ini harus lebih besar dari waktu saat ini';
   }
 
   if (!jam_selesai) {
