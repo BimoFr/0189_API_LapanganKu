@@ -10,7 +10,13 @@ const {
   Ulasan,
 } = require('../models');
 const { sendSuccess, sendError } = require('../utils/response');
-const { getTodayWibString, parsePagination } = require('../utils/dateTime');
+const {
+  MAX_SLOT_DAYS_AHEAD,
+  getTodayWibString,
+  getMaxSlotDateWibString,
+  getCurrentWibTimeString,
+  parsePagination,
+} = require('../utils/dateTime');
 const { deleteFileIfExists } = require('../utils/fileHelper');
 
 const VALID_BOOKING_STATUSES = [
@@ -94,8 +100,23 @@ async function createBooking(req, res, next) {
         throw err;
       }
 
-      if (slot.tanggal < getTodayWibString()) {
-        const err = new Error('Slot jadwal sudah melewati tanggal berlaku');
+      const todayWib = getTodayWibString();
+      const maxDateWib = getMaxSlotDateWibString();
+      const currentTimeWib = getCurrentWibTimeString();
+
+      if (
+        slot.tanggal < todayWib ||
+        (slot.tanggal === todayWib && slot.jam_mulai <= currentTimeWib)
+      ) {
+        const err = new Error('Slot jadwal sudah melewati waktu berlaku');
+        err.statusCode = 400;
+        throw err;
+      }
+
+      if (slot.tanggal > maxDateWib) {
+        const err = new Error(
+          `Slot jadwal melebihi batas pemesanan maksimal ${MAX_SLOT_DAYS_AHEAD} hari ke depan`
+        );
         err.statusCode = 400;
         throw err;
       }
