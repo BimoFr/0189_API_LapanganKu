@@ -15,7 +15,7 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 * **ORM & Database:** Sequelize ORM + MySQL 8.0 (Laragon 6.0)
 * **Autentikasi & Keamanan:** JWT Access Token (15 menit) & Refresh Token (7 hari, hash SHA-256 di database) sesuai RFC 7519, hashing password `bcrypt`, otorisasi berbasis peran (`admin` & `pelanggan`), serta validasi MIME & ukuran berkas
 * **Unggah Berkas:** `multer` (`image/jpeg` & `image/png`, maks. 2 MB) ke folder lokal `uploads/lapangan/` dan `uploads/bukti/`
-* **Integritas Data:** Transaksi basis data atomik (`BEGIN – COMMIT / ROLLBACK`) dan penguncian baris (`SELECT ... FOR UPDATE`) untuk mencegah *double booking*
+* **Integritas Data:** Transaksi basis data atomik (`BEGIN – COMMIT / ROLLBACK`), penguncian baris (`SELECT ... FOR UPDATE`) untuk mencegah *double booking*, serta validasi rentang waktu jadwal WIB (tolak waktu lampau & batas maks. 92 hari ke depan)
 
 ---
 
@@ -26,7 +26,7 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 * `middlewares/` — Verifikasi JWT (`authMiddleware`), pembatasan peran (`roleMiddleware`), unggah gambar `multer` (`uploadMiddleware`), dan penanganan error global (`errorHandler`)
 * `controllers/` — Logika bisnis CRUDS dan transaksi atomik untuk 6 modul (`auth`, `lapangan`, `slot`, `booking`, `pembayaran`, `ulasan`)
 * `routes/` — Definisi routing REST API untuk seluruh 6 modul
-* `utils/` — Helper respons JSON (`response`), utilitas JWT (`jwt`), validasi waktu & paginasi (`dateTime`), serta penghapusan berkas lokal (`fileHelper`)
+* `utils/` — Helper respons JSON (`response`), utilitas JWT (`jwt`), validasi tanggal/jam WIB & batas 92 hari serta paginasi (`dateTime`), dan penghapusan berkas lokal (`fileHelper`)
 * `seeders/` — Script inisialisasi akun Admin, Pelanggan uji, lapangan, dan slot awal (`seed.js`)
 * `.env.example` — Template konfigurasi environment server, MySQL, dan secret JWT
 * `server.js` — Entry point server Express dan pendaftaran seluruh rute API
@@ -112,4 +112,11 @@ Berikut adalah linimasa pengembangan proyek **LapanganKu API** yang direkonstruk
 
 🗓️ **Minggu 2 (27 Desember 2026)**
 
-* **Template Konfigurasi Environment & Penyempurnaan Dokumentasi** (`5216119`): Penambahan file `.env.example` untuk memudahkan setup lokal variabel server, database MySQL, dan JWT secret tanpa mengekspos file `.env` asli, serta perapian struktur folder dan instruksi instalasi pada `README.md`.
+* **Template Konfigurasi Environment & Penyempurnaan Dokumentasi** (`5216119`, `d626f1f`): Penambahan file `.env.example` untuk memudahkan setup lokal variabel server, database MySQL, dan JWT secret tanpa mengekspos file `.env` asli, serta pembaruan `README.md` dengan bagian struktur folder proyek dan pencatatan progres Minggu 2.
+
+🗓️ **Minggu 3 (28 Desember 2026)**
+
+* **Refaktor Utilitas Waktu WIB & Konstanta Batas Jadwal (`utils/dateTime.js`)** (`e6a4396`): Penambahan konstanta `MAX_SLOT_DAYS_AHEAD` (92 hari) serta helper `getWibNowDate`, `getMaxSlotDateWibString`, dan `getCurrentWibTimeString` untuk menyeragamkan perhitungan tanggal dan jam WIB.
+* **Penguatan Validasi Slot Jadwal (`controllers/slotController.js`)** (`107b341`, `c30aa6c`): Pembaruan `validateSlotPayload` agar menolak pembuatan/perubahan slot yang melebihi 92 hari ke depan serta menolak slot hari ini yang `jam_mulai`-nya sudah melewati waktu saat ini (`400 Bad Request`).
+* **Penguatan Validasi Waktu Booking (`controllers/bookingController.js`)** (`b90e38d`): Pembaruan transaksi `createBooking` untuk menolak pemesanan slot yang sudah melewati tanggal/jam berlaku hari ini atau melampaui batas maksimal 92 hari ke depan.
+* **Hasil Pengujian & Verifikasi:** Seluruh skenario validasi batas waktu pada endpoint slot dan booking telah diuji ulang di Postman (tanggal lampau `400`, jam hari ini yang sudah lewat `400`, tanggal `+93 hari` `400`, serta tanggal hingga `+92 hari` `201 Created`).
