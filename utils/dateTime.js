@@ -1,10 +1,24 @@
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+const MAX_SLOT_DAYS_AHEAD = 92;
+
+function getWibNowDate() {
+  const now = new Date();
+  return new Date(now.getTime() + 7 * 60 * 60 * 1000);
+}
 
 function getTodayWibString() {
-  const now = new Date();
-  const wib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  return getWibNowDate().toISOString().slice(0, 10);
+}
+
+function getMaxSlotDateWibString(daysAhead = MAX_SLOT_DAYS_AHEAD) {
+  const wib = getWibNowDate();
+  wib.setUTCDate(wib.getUTCDate() + daysAhead);
   return wib.toISOString().slice(0, 10);
+}
+
+function getCurrentWibTimeString() {
+  return getWibNowDate().toISOString().slice(11, 19);
 }
 
 function isValidDateString(dateStr) {
@@ -41,7 +55,10 @@ function parsePagination(query) {
 }
 
 module.exports = {
+  MAX_SLOT_DAYS_AHEAD,
   getTodayWibString,
+  getMaxSlotDateWibString,
+  getCurrentWibTimeString,
   isValidDateString,
   normalizeTimeString,
   parsePagination,
