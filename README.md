@@ -42,7 +42,7 @@ Backend REST API untuk aplikasi mobile **LapanganKu** (pemesanan lapangan futsal
 ### Langkah Instalasi
 1. **Clone repository dan pasang dependensi:**
    ```bash
-   git clone [https://github.com/BimoFr/0189_API_LapanganKu.git](https://github.com/BimoFr/0189_API_LapanganKu.git)
+   git clone https://github.com/BimoFr/0189_API_LapanganKu
    cd 0189_API_LapanganKu
    npm install
    ```
